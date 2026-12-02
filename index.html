@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTRA PC STUDIO — SPCK EDITOR PREMIUM</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(34, 197, 94, 0.16), transparent 45%),
+        linear-gradient(180deg, #030611 0%, #060b19 55%, #03050d 100%);
+      overflow-x: hidden;
+    }
+
+    /* Ultra Light Beams */
+    .ultra-beam-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #00e5ff, #c084fc, #4ade80, #00e5ff, transparent);
+      box-shadow: 0 0 18px #00e5ff, 0 0 36px rgba(192, 132, 252, 0.7);
+      z-index: 50;
+      animation: beamSlide 5s linear infinite;
+    }
+    @keyframes beamSlide {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes ultraTitleGlow {
+      0%, 100% {
+        text-shadow:
+          0 0 10px rgba(0, 229, 255, 0.9),
+          0 0 26px rgba(0, 229, 255, 0.65),
+          0 0 48px rgba(168, 85, 247, 0.55);
+      }
+      50% {
+        text-shadow:
+          0 0 16px rgba(0, 229, 255, 1),
+          0 0 38px rgba(56, 189, 248, 0.9),
+          0 0 68px rgba(192, 132, 252, 0.85);
+      }
+    }
+
+    @keyframes panelPulse {
+      0%, 100% {
+        border-color: rgba(0, 229, 255, 0.45);
+        box-shadow: 0 0 28px rgba(0, 229, 255, 0.16), inset 0 0 18px rgba(0, 229, 255, 0.06);
+      }
+      50% {
+        border-color: rgba(192, 132, 252, 0.75);
+        box-shadow: 0 0 40px rgba(0, 229, 255, 0.28), 0 0 60px rgba(168, 85, 247, 0.22), inset 0 0 24px rgba(192, 132, 252, 0.1);
+      }
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(8, 14, 28, 0.88);
+      border: 1.5px solid rgba(0, 229, 255, 0.5);
+      border-radius: 24px;
+      padding: 24px;
+      animation: panelPulse 4s ease-in-out infinite;
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.24);
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #67e8f9;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      background: linear-gradient(90deg, #00e5ff, #e0f2fe, #d8b4fe, #4ade80, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: ultraTitleGlow 2.8s ease-in-out infinite;
+    }
+
+    .hero-sub {
+      margin: 8px 0 14px;
+      font-size: 13px;
+      color: #93c5fd;
+      letter-spacing: 0.6px;
+    }
+
+    .pills {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
+    }
+
+    .pill.locked {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.2);
+    }
+
+    .pill.verified {
+      border-color: rgba(74, 222, 128, 0.8);
+      background: rgba(22, 163, 74, 0.16);
+      color: #86efac;
+      box-shadow: 0 0 22px rgba(74, 222, 128, 0.45);
+    }
+
+    .pc-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .pc-grid { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      background: linear-gradient(160deg, rgba(11, 19, 36, 0.96), rgba(4, 8, 18, 0.98));
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(0, 229, 255, 0.05);
+    }
+
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      min-width: 170px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: #020612;
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #00e5ff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: #020612;
+      color: #fff;
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
+    }
+
+    button {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0284c7, #00e5ff);
+      color: #020612;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.5);
+    }
+    .btn-cyan:hover { box-shadow: 0 0 28px rgba(0, 229, 255, 0.85); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+      color: #020612;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
+    }
+    .btn-emerald:hover { box-shadow: 0 0 28px rgba(74, 222, 128, 0.8); }
+
+    .btn-ghost {
+      background: #0d162a;
+      color: #bae6fd;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #93c5fd;
+      min-height: 18px;
+    }
+
+    .ultra-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.14), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(0, 229, 255, 0.65);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.28);
+      font-size: 12.5px;
+      color: #e0f2fe;
+    }
+    .ultra-banner.active { display: block; }
+
+    pre {
+      margin: 12px 0 0;
+      background: #01040c;
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #67e8f9;
+      max-height: 250px;
+      overflow: auto;
+      white-space: pre-wrap;
+      box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.07);
+    }
+
+    /* Ultra Graphics Stage */
+    .ultra-stage {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .ultra-stage { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    #ultraGlobe {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #123a6b, #030816 76%);
+      border: 2px solid rgba(0, 229, 255, 0.75);
+      box-shadow:
+        0 0 35px rgba(0, 229, 255, 0.45),
+        0 0 70px rgba(168, 85, 247, 0.25),
+        inset 0 0 28px rgba(0, 229, 255, 0.3);
+    }
+
+    .stage-right { width: 100%; }
+
+    .spin-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #020612;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.2);
+    }
+
+    .dual-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 229, 255, 0.2);
+      border-top-color: #00e5ff;
+      border-right-color: #d8b4fe;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.75);
+      animation: ringSpin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes ringSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hud-stats {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #a5f3fc;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+      text-align: right;
+    }
+
+    .name-marquee {
+      height: 152px;
+      overflow: hidden;
+      background: #020612;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #86efac;
+      box-shadow: inset 0 0 22px rgba(74, 222, 128, 0.09);
+    }
+
+    .name-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      animation: upStream 10s linear infinite;
+    }
+    @keyframes upStream {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+    }
+    .node-id { color: #38bdf8; font-weight: 700; }
+    .node-ping { color: #d8b4fe; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="ultra-beam-top"></div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="hero-kicker">ULTRA PC EDITION • NEON LIGHTS &amp; GRAPHICS</div>
+      <h1 class="hero-title">SPCK EDITOR PREMIUM</h1>
+      <div class="hero-sub">HIGH-GLOW WORKSPACE • PYTHON ENGINE • ORBITAL GLOBE TELEMETRY</div>
+      <div class="pills">
+        <span class="pill">✦ ULTRA LIGHTS ON</span>
+        <span class="pill">✦ 60FPS GLOBE GRAPHICS</span>
+        <span id="authPill" class="pill locked">LOCKED / UNVERIFIED</span>
+      </div>
+    </div>
+
+    <div class="pc-grid">
+      <!-- Access Key & Verification -->
+      <div class="box">
+        <div class="box-head">
+          <span>1. ACCESS KEY &amp; VERIFICATION</span>
+          <span style="color:#00e5ff;font-family:monospace;">DEMO: PRO-2026</span>
+        </div>
+        <div class="row">
+          <input id="keyInput" type="password" placeholder="Access Key লেখো (PRO-2026)" />
+          <button class="btn-cyan" onclick="promptAccessKey()">Access Key</button>
+          <button class="btn-emerald" onclick="verifyAccessKey()">Verify</button>
+        </div>
+        <div id="authMsg" class="status-line">প্রিমিয়াম ভেরিফিকেশনের জন্য <b>PRO-2026</b> দাও।</div>
+        <div id="ultraBanner" class="ultra-banner">
+          <b>ULTRA MODE ACTIVE:</b> প্রিমিয়াম সেটআপ সক্রিয়। এখন Python জেনারেটর ও Ultra Graphics প্যানেল পূর্ণ মোডে রয়েছে।
+        </div>
+      </div>
+
+      <!-- Python Code Generator -->
+      <div class="box">
+        <div class="box-head">
+          <span>2. PYTHON CODE GENERATOR</span>
+          <span style="color:#d8b4fe;font-family:monospace;">PYTHON 3</span>
+        </div>
+        <textarea id="ideaBox" placeholder="যেমন: একটি তালিকা থেকে ইউনিক নাম বের করে সাজানোর Python কোড বানাও..."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn-cyan" onclick="buildPythonScript()">Generate Python</button>
+          <button class="btn-ghost" onclick="copyScript()">Copy</button>
+          <button class="btn-ghost" onclick="resetScript()">Clear</button>
+        </div>
+        <div id="genMsg" class="status-line"></div>
+        <pre id="pyCodeBox"># তোমার আইডিয়া লিখে "Generate Python" চাপো...</pre>
+      </div>
+    </div>
+
+    <!-- Ultra Graphics: Rotating Globe, Spinning Data & Auto-Scrolling Names -->
+    <div class="box">
+      <div class="box-head">
+        <span>3. ULTRA GLOBE, SPINNING DATA &amp; AUTO NAME STREAM</span>
+        <span style="color:#4ade80;font-family:monospace;">● VISUAL TELEMETRY</span>
+      </div>
+
+      <div class="ultra-stage">
+        <canvas id="ultraGlobe" width="224" height="224"></canvas>
+
+        <div class="stage-right">
+          <div class="spin-hud">
+            <div class="dual-ring"></div>
+            <div id="hudStats" class="hud-stats">PACKETS: 4820 | ORBIT: 100% | GLOW: ULTRA</div>
+          </div>
+
+          <div class="name-marquee">
+            <div id="nameList" class="name-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let verifiedPro = false;
+    const VALID_KEY = "PRO-2026";
+
+    function promptAccessKey() {
+      const k = prompt("Access Key প্রবেশ করাও (Demo Key: PRO-2026):");
+      if (k !== null) {
+        document.getElementById("keyInput").value = k.trim();
+        verifyAccessKey();
+      }
+    }
+
+    function verifyAccessKey() {
+      const val = document.getElementById("keyInput").value.trim();
+      const pill = document.getElementById("authPill");
+      const msg = document.getElementById("authMsg");
+      const banner = document.getElementById("ultraBanner");
+
+      if (val === VALID_KEY) {
+        verifiedPro = true;
+        pill.textContent = "★ ULTRA VERIFIED";
+        pill.classList.remove("locked");
+        pill.classList.add("verified");
+        msg.textContent = "ভেরিফিকেশন সম্পন্ন! Ultra PC মোড আনলক হয়েছে।";
+        banner.classList.add("active");
+      } else {
+        verifiedPro = false;
+        pill.textContent = "INVALID KEY";
+        pill.classList.remove("verified");
+        pill.classList.add("locked");
+        msg.textContent = "কি সঠিক নয়। PRO-2026 দিয়ে ভেরিফাই করো।";
+        banner.classList.remove("active");
+      }
+    }
+
+    function buildPythonScript() {
+      const idea = document.getElementById("ideaBox").value.trim();
+      const out = document.getElementById("pyCodeBox");
+      const msg = document.getElementById("genMsg");
+
+      if (!idea) {
+        msg.textContent = "আগে উপরে তোমার আইডিয়া বা কমান্ড লেখো।";
+        return;
+      }
+
+      const tier = verifiedPro ? "SPCK ULTRA VERIFIED" : "SPCK STANDARD";
+      const safe = idea.replace(/\\/g, "\\\\").replace(/"""/g, '\\"\\"\\"');
+
+      out.textContent =
+`# =====================================================
+# ${tier} — ULTRA PC WORKSPACE
+# Prompt: ${idea.replace(/\n/g, " ")}
+# =====================================================
+
+from datetime import datetime
+
+
+class UltraTaskRunner:
+    def __init__(self, edition: str):
+        self.edition = edition
+        self.started_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    def run(self, payload: str) -> dict:
+        cleaned = " ".join(payload.strip().split())
+        return {
+            "edition": self.edition,
+            "timestamp": self.started_at,
+            "task": cleaned,
+            "status": "COMPLETED",
+        }
+
+
+if __name__ == "__main__":
+    runner = UltraTaskRunner("${tier}")
+    res = runner.run("""${safe}""")
+    for k, v in res.items():
+        print(f"{k:>10}: {v}")
+`;
+      msg.textContent = "Python কোড তৈরি হয়েছে।";
+    }
+
+    function copyScript() {
+      const txt = document.getElementById("pyCodeBox").textContent;
+      navigator.clipboard?.writeText(txt);
+      document.getElementById("genMsg").textContent = "কোড ক্লিপবোর্ডে কপি হয়েছে!";
+    }
+
+    function resetScript() {
+      document.getElementById("ideaBox").value = "";
+      document.getElementById("pyCodeBox").textContent = '# তোমার আইডিয়া লিখে "Generate Python" চাপো...';
+      document.getElementById("genMsg").textContent = "";
+    }
+
+    // Auto-scrolling names
+    const streamNames = [
+      ["USR-101", "Aryan_Ahmed", "14ms"],
+      ["USR-102", "Nadia_Rahman", "19ms"],
+      ["USR-103", "Rafiul_Islam", "11ms"],
+      ["USR-104", "Tasnim_Jahan", "22ms"],
+      ["USR-105", "Sajjad_Hossain", "16ms"],
+      ["USR-106", "Mehedi_Hasan", "12ms"],
+      ["USR-107", "Farhana_Akter", "18ms"],
+      ["USR-108", "Tanvir_Mahmud", "15ms"]
+    ];
+    const nameList = document.getElementById("nameList");
+    const doubled = [...streamNames, ...streamNames];
+    nameList.innerHTML = doubled
+      .map(([id, name, ping]) =>
+        `<div class="name-row"><span class="node-id">${id}</span><span>${name}</span><span class="node-ping">${ping}</span></div>`
+      )
+      .join("");
+
+    // Spinning data HUD
+    let pkt = 4820;
+    const hudStats = document.getElementById("hudStats");
+    setInterval(() => {
+      pkt += Math.floor(Math.random() * 14) + 3;
+      const sync = (99.2 + Math.random() * 0.7).toFixed(1);
+      hudStats.textContent = `PACKETS: ${pkt} | SYNC: ${sync}% | ULTRA`;
+    }, 600);
+
+    // Ultra Globe Canvas with orbital ring & glowing nodes
+    const canvas = document.getElementById("ultraGlobe");
+    const ctx = canvas.getContext("2d");
+    let rot = 0;
+
+    const nodes = [
+      { lat: 0.45, lon: 0.3, color: "#4ade80" },
+      { lat: -0.35, lon: 1.2, color: "#00e5ff" },
+      { lat: 0.62, lon: 2.1, color: "#d8b4fe" },
+      { lat: 0.15, lon: 3.2, color: "#4ade80" },
+      { lat: -0.52, lon: 4.1, color: "#00e5ff" },
+      { lat: 0.32, lon: 5.0, color: "#d8b4fe" },
+      { lat: -0.18, lon: 5.8, color: "#4ade80" }
+    ];
+
+    function renderUltraGlobe() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 84;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Tilted outer orbital ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.32);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r + 18, 24, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // Glowing globe outline
+      ctx.save();
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = "#00e5ff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Latitude bands
+      [-0.6, -0.3, 0, 0.3, 0.6].forEach((lat) => {
+        const y = cy + lat * r;
+        const rx = Math.sqrt(Math.max(0, r * r - (y - cy) * (y - cy)));
+        ctx.beginPath();
+        ctx.ellipse(cx, y, rx, rx * 0.24, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(0, 229, 255, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Rotating meridians
+      for (let i = 0; i < 6; i++) {
+        const lonAngle = rot + (i * Math.PI) / 6;
+        const rx = Math.abs(Math.cos(lonAngle)) * r;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.max(2, rx), r, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(0, 229, 255, 0.28)" : "rgba(192, 132, 252, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Glowing nodes on globe
+      nodes.forEach((n) => {
+        const th = n.lon + rot;
+        const x3d = Math.cos(th) * Math.cos(n.lat);
+        const z3d = Math.sin(th) * Math.cos(n.lat);
+        const y3d = Math.sin(n.lat);
+
+        if (z3d > -0.1) {
+          const px = cx + x3d * r;
+          const py = cy + y3d * r;
+          ctx.save();
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = n.color;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      rot += 0.024;
+      requestAnimationFrame(renderUltraGlobe);
+    }
+
+    renderUltraGlobe();
+  </script>
+</body>
+</html>
